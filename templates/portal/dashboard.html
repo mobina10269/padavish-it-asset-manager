@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+{% block page_title %}داشبورد{% endblock %}
+{% block content %}
+<div class="welcome">
+  <div><span class="eyebrow light">OVERVIEW</span><h2>نمای کلی زیرساخت فناوری اطلاعات</h2><p>اطلاعات دارایی‌ها و تغییرات ثبت‌شده در سامانه به‌صورت به‌روز نمایش داده می‌شود.</p></div>
+</div>
+
+<section class="stats dashboard-summary-stats" aria-label="خلاصه سامانه">
+  <div class="stat"><span class="stat-icon green">♙</span><small>کل کاربران</small><strong>{{ user_count }}</strong><em>کاربران شناسایی‌شده</em></div>
+  <div class="stat"><span class="stat-icon blue">⌁</span><small>IP های ثبت‌شده</small><strong>{{ ip_count }}</strong><em>نشانی‌های شبکه</em></div>
+  <div class="stat"><span class="stat-icon purple">▣</span><small>کل دارایی‌ها</small><strong>{{ total }}</strong><em>رکورد ثبت‌شده</em></div>
+</section>
+
+<section class="panel dashboard-status-chart">
+  <div class="panel-head"><div><h3>وضعیت دارایی‌ها</h3><p>توزیع همه دارایی‌ها در سه وضعیت مستقل</p></div></div>
+  <div class="status-chart-grid">
+    <a class="status-chart-item status-chart-normal" href="{% url 'status_assets' 'normal' %}">
+      <div class="status-chart-heading"><span><i></i>مناسب</span><strong>{{ normal_count }}</strong></div>
+      <div class="status-chart-track"><i style="width:{% widthratio normal_count total 100 %}%"></i></div>
+      <small>{% widthratio normal_count total 100 %}٪ از کل دارایی‌ها</small>
+    </a>
+    <a class="status-chart-item status-chart-review" href="{% url 'status_assets' 'review' %}">
+      <div class="status-chart-heading"><span><i></i>نیازمند بررسی</span><strong>{{ review_count }}</strong></div>
+      <div class="status-chart-track"><i style="width:{% widthratio review_count total 100 %}%"></i></div>
+      <small>{% widthratio review_count total 100 %}٪ از کل دارایی‌ها</small>
+    </a>
+    <a class="status-chart-item status-chart-warning" href="{% url 'status_assets' 'warning' %}">
+      <div class="status-chart-heading"><span><i></i>هشدار</span><strong>{{ warning_count }}</strong></div>
+      <div class="status-chart-track"><i style="width:{% widthratio warning_count total 100 %}%"></i></div>
+      <small>{% widthratio warning_count total 100 %}٪ از کل دارایی‌ها</small>
+    </a>
+  </div>
+</section>
+
+<div class="dashboard-data-grid">
+<section class="panel recent-assets-panel dashboard-recent-panel">
+  <div class="panel-head"><div><h3>آخرین به‌روزرسانی‌ها</h3><p>آخرین تغییرات ثبت‌شده در دارایی‌ها</p></div><div class="recent-actions"><button type="button" class="btn btn-outline columns-toggle" id="toggleAssetColumns" aria-expanded="false">مشاهده همه</button></div></div>
+  <div class="table-wrap recent-assets-wrap"><table class="recent-assets-table"><thead><tr>
+    <th>نام</th><th>نام خانوادگی</th><th>کد پرسنلی</th><th>کد ملی</th><th>آدرس IP</th><th>نام کاربر</th><th>وضعیت</th><th>نام سیستم</th><th>سیستم عامل</th><th>نسخه سیستم عامل</th><th>پردازنده</th><th>فضای ذخیره سازی (GB)</th><th>RAM (GB)</th><th>مدل</th><th>نام آنتی‌ویروس</th><th>نسخه آنتی‌ویروس</th><th>تاریخ آخرین بروزرسانی</th>
+  </tr></thead><tbody>{% for a in recent %}<tr>
+    <td>{{ a.first_name|default:"—" }}</td><td>{{ a.last_name|default:"—" }}</td><td>{{ a.personnel_code|default:"—" }}</td><td>{{ a.national_id|default:"—" }}</td><td dir="ltr">{{ a.ip_address|default:"—" }}</td><td>{{ a.username|default:"—" }}</td>
+    <td>{% if a.requires_review %}<span class="pill warning">نیازمند بررسی</span>{% elif a.is_stale %}<span class="pill danger">هشدار</span>{% else %}<span class="pill success">مناسب</span>{% endif %}</td>
+    <td><a href="{% url 'asset_detail' a.pk %}" class="row-link">{{ a.system_name|default:"بدون نام" }}</a></td><td>{{ a.operating_system|default:"—" }}</td><td>{{ a.os_version|default:"—" }}</td><td>{{ a.processor|default:"—" }}</td><td>{{ a.storage_gb|default:"—" }}</td><td>{{ a.ram_gb|default:"—" }}</td><td>{{ a.model|default:"—" }}</td><td>{{ a.antivirus_name|default:"—" }}</td><td>{{ a.antivirus_version|default:"—" }}</td><td>{{ a.last_update|default:"—" }}</td>
+  </tr>{% empty %}<tr><td colspan="17" class="empty">هنوز دارایی‌ای ثبت نشده است.</td></tr>{% endfor %}</tbody></table></div>
+</section>
+
+<section class="panel os-panel dashboard-os-panel">
+  <div class="panel-head"><div><h3>سیستم‌عامل‌ها</h3><p>نمودار تعداد دارایی‌ها بر اساس تمام سیستم‌عامل‌های ثبت‌شده</p></div></div>
+  <div class="os-chart-list">
+    {% for item in os_stats %}
+      <div class="os-chart-row">
+        <div class="os-chart-meta"><span>{{ item.operating_system }}</span><strong>{{ item.total }}</strong></div>
+        <div class="os-chart-track"><i style="width:{% widthratio item.total os_total 100 %}%"></i></div>
+        <small>{% widthratio item.total os_total 100 %}٪ از سیستم‌عامل‌های ثبت‌شده</small>
+      </div>
+    {% empty %}<p class="empty">هنوز سیستم‌عاملی برای نمایش ثبت نشده است.</p>{% endfor %}
+  </div>
+</section>
+
+</div>
+<script>
+(function(){
+  const button=document.getElementById('toggleAssetColumns');
+  const panel=document.querySelector('.recent-assets-panel');
+  if(!button || !panel) return;
+  button.addEventListener('click',function(){
+    const expanded=panel.classList.toggle('show-all-columns');
+    button.setAttribute('aria-expanded',expanded?'true':'false');
+    button.textContent=expanded?'نمایش ستون‌های کمتر':'مشاهده همه';
+  });
+})();
+</script>
+{% endblock %}

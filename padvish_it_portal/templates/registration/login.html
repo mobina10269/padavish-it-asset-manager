@@ -1,0 +1,47 @@
+{% load static %}
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>ورود به سامانه مدیریت دارایی‌ها</title>
+  <link rel="stylesheet" href="{% static 'portal/style.css' %}?v=20261120-login1">
+</head>
+<body class="login-page">
+  <main class="login-shell">
+    <section class="login-visual">
+      <div class="login-visual-brand"><span class="login-brand-mark">IT</span><span>مدیریت هوشمند دارایی‌ها</span></div>
+      <div class="login-visual-content">
+        <span class="login-visual-eyebrow">IT ASSET MANAGEMENT</span>
+        <p class="login-visual-description">مدیریت، پایش و مشاهده دارایی های فناوری اطلاعات</p>
+      </div>
+      <div class="login-visual-footer"><span></span> سامانه مدیریت دارایی‌های فناوری اطلاعات</div>
+      <div class="login-decoration login-decoration-one"></div><div class="login-decoration login-decoration-two"></div>
+    </section>
+    <section class="login-card">
+      <div class="login-mark" aria-hidden="true">⌁</div>
+      <div class="login-heading"><span>خوش آمدید</span><h2>ورود به سامانه</h2><p class="login-subtitle">برای ادامه، اطلاعات حساب کاربری خود را وارد کنید.</p></div>
+      {% if form.errors %}<div class="login-error">نام کاربری یا رمز عبور صحیح نیست. دوباره تلاش کنید.</div>{% endif %}
+      <form method="post" class="login-form">{% csrf_token %}
+        <label for="id_username">نام کاربری</label>
+        <input id="id_username" name="username" type="text" autocomplete="username" placeholder="نام کاربری خود را وارد کنید" required autofocus>
+        <label for="id_password">رمز عبور</label>
+        <input id="id_password" name="password" type="password" autocomplete="current-password" placeholder="رمز عبور خود را وارد کنید" required>
+        <input type="hidden" name="next" value="{{ next }}">
+        <button type="submit">ورود امن به سامانه <span aria-hidden="true">←</span></button>
+      </form>
+      <div class="login-footer">دسترسی مجاز ویژه کاربران سامانه</div>
+    </section>
+  </main>
+  <script>
+  (function(){
+    const d={'0':'۰','1':'۱','2':'۲','3':'۳','4':'۴','5':'۵','6':'۶','7':'۷','8':'۸','9':'۹'};
+    const ascii={'۰':'0','۱':'1','۲':'2','۳':'3','۴':'4','۵':'5','۶':'6','۷':'7','۸':'8','۹':'9','٠':'0','١':'1','٢':'2','٣':'3','٤':'4','٥':'5','٦':'6','٧':'7','٨':'8','٩':'9'};
+    const convert=v=>v.replace(/[0-9]/g,x=>d[x]);
+    const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;
+    while(n=w.nextNode()){if(n.parentElement&&!['SCRIPT','STYLE','INPUT','TEXTAREA'].includes(n.parentElement.tagName))n.nodeValue=convert(n.nodeValue);}
+    const username=document.getElementById('id_username');
+    username.addEventListener('input',()=>{const a=username.selectionStart,b=username.selectionEnd;username.value=convert(username.value);if(a!==null)username.setSelectionRange(a,b);});
+    document.querySelector('.login-form').addEventListener('submit',()=>{username.value=username.value.replace(/[۰-۹٠-٩]/g,x=>ascii[x]);});
+  })();
+  </script>
+</body></html>

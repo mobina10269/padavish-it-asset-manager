@@ -1,0 +1,20 @@
+{% extends "it_center_staff/base.html" %}
+{% block title %}فهرست کارکنان فناوری اطلاعات{% endblock %}
+{% block content %}
+<div class="actions">
+<a class="btn" href="{% url 'it_center_staff:create' %}">＋ ثبت همکار جدید</a>
+<a class="btn gray" href="/admin/">مدیریت سامانه</a>
+</div>
+<form method="get" class="actions" style="margin-top:18px">
+<input name="q" value="{{ q }}" placeholder="جستجو بر اساس نام">
+<select name="position"><option value="">همه سمت‌ها</option>
+{% for value,label in positions %}<option value="{{ value }}" {% if selected_position == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+</select><button class="btn" type="submit">جستجو</button><a class="btn gray" href="{% url 'it_center_staff:list' %}">پاک‌کردن</a>
+</form>
+<table><thead><tr><th>نام و نام خانوادگی</th><th>سمت</th><th>کد پرسنلی</th><th>تلفن</th><th>وضعیت</th><th>عملیات</th></tr></thead><tbody>
+{% for member in staff %}
+<tr><td>{{ member.full_name }}</td><td>{{ member.get_position_display }}</td><td>{{ member.personnel_code|default:"—" }}</td><td>{{ member.phone|default:"—" }}</td><td>{% if member.is_active %}فعال{% else %}غیرفعال{% endif %}</td>
+<td><div class="actions"><a class="btn gray" href="{% url 'it_center_staff:update' member.pk %}">ویرایش</a><a class="btn red" href="{% url 'it_center_staff:delete' member.pk %}">حذف</a></div></td></tr>
+{% empty %}<tr><td colspan="6">هنوز همکاری ثبت نشده است.</td></tr>{% endfor %}
+</tbody></table>
+{% endblock %}

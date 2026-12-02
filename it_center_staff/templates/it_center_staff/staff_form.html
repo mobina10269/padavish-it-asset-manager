@@ -1,0 +1,8 @@
+{% extends "it_center_staff/base.html" %}
+{% block heading %}{{ page_title }}{% endblock %}
+{% block content %}
+<form method="post">{% csrf_token %}
+{{ form.as_p }}
+<div class="actions"><button class="btn" type="submit">ذخیره اطلاعات</button><a class="btn gray" href="{% url 'it_center_staff:list' %}">بازگشت</a></div>
+</form>
+{% endblock %}

@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block page_title %}ایجاد کاربر جدید{% endblock %}
+{% block content %}
+<section class="panel management-form-panel">
+  <div class="panel-head"><div><h3>اطلاعات حساب کارشناس</h3><p>نقش کاربر را انتخاب کنید؛ کارشناس حراست فقط امکان مشاهده اطلاعات را خواهد داشت.</p></div></div>
+  <form method="post" class="management-form">
+    {% csrf_token %}
+    <div class="field-wrap ">
+      <label for="{{ form.first_name.id_for_label }}">{{ form.first_name.label }}</label>
+      {{ form.first_name }}
+      {% if form.first_name.errors %}<small class="field-error">{{ form.first_name.errors|striptags }}</small>{% endif %}
+    </div>
+    <div class="field-wrap ">
+      <label for="{{ form.last_name.id_for_label }}">{{ form.last_name.label }}</label>
+      {{ form.last_name }}
+      {% if form.last_name.errors %}<small class="field-error">{{ form.last_name.errors|striptags }}</small>{% endif %}
+    </div>
+    <div class="field-wrap ">
+      <label for="{{ form.username.id_for_label }}">{{ form.username.label }}</label>
+      {{ form.username }}
+      {% if form.username.errors %}<small class="field-error">{{ form.username.errors|striptags }}</small>{% endif %}
+    </div>
+    <div class="field-wrap ">
+      <label for="{{ form.role.id_for_label }}">{{ form.role.label }}</label>
+      {{ form.role }}
+      {% if form.role.errors %}<small class="field-error">{{ form.role.errors|striptags }}</small>{% endif %}
+    </div>
+    <div class="field-wrap password-field-wrap">
+      <label for="{{ form.password1.id_for_label }}">{{ form.password1.label }}</label>
+      {{ form.password1 }}
+      {% if form.password1.errors %}<small class="field-error">{{ form.password1.errors|striptags }}</small>{% endif %}
+    </div>
+    <div class="field-wrap password-field-wrap">
+      <label for="{{ form.password2.id_for_label }}">{{ form.password2.label }}</label>
+      {{ form.password2 }}
+      {% if form.password2.errors %}<small class="field-error">{{ form.password2.errors|striptags }}</small>{% endif %}
+    </div>
+    <div class="form-actions"><button class="btn btn-primary" type="submit">ایجاد حساب کاربری</button><a class="btn btn-outline" href="{% url 'system_management' %}">انصراف</a></div>
+  </form>
+</section>
+{% endblock %}

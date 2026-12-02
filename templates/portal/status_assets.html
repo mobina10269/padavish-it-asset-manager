@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% load fa_digits %}
+{% block page_title %}{{ status_label }}{% endblock %}
+{% block content %}
+<div class="page-actions status-page-actions">
+  <div class="status-count-box status-count-{{ status }}">
+    {% if status == "normal" %}<span>مناسب</span>{% elif status == "review" %}<span>نیازمند بررسی</span>{% else %}<span>هشدار</span>{% endif %}
+    <strong>{{ page.paginator.count|fa_digits }}</strong>
+  </div>
+  <a class="btn btn-outline status-dashboard-button" href="{% url 'dashboard' %}">بازگشت به داشبورد</a>
+</div>
+<div class="panel status-records-panel">
+  <div class="panel-head"><div><h3>اطلاعات کامل رکوردها</h3><p>تمام ستون‌های اطلاعاتی هر دارایی در این صفحه نمایش داده می‌شود.</p></div></div>
+  <div class="table-wrap status-records-wrap">
+    <table class="status-records-table">
+      <thead><tr>
+        <th>نام</th><th>نام خانوادگی</th><th>کد پرسنلی</th><th>کد ملی</th><th>آدرس IP</th><th>نام کاربر</th><th>نام سیستم</th><th>آدرس MAC</th><th>سیستم‌عامل</th><th>نسخه سیستم‌عامل</th><th>سازنده</th><th>مدل</th><th>پردازنده</th><th>RAM (GB)</th><th>فضای ذخیره‌سازی (GB)</th><th>نام آنتی‌ویروس</th><th>نسخه آنتی‌ویروس</th><th>آخرین مشاهده</th><th>آخرین به‌روزرسانی</th><th>واحد سازمانی</th><th>منبع داده</th><th>وضعیت</th><th>تاریخ ثبت</th><th>آخرین تغییر سامانه</th>
+      </tr></thead>
+      <tbody>
+      {% for a in page %}
+        <tr>
+          <td>{{ a.first_name|default:"—"|fa_digits }}</td><td>{{ a.last_name|default:"—"|fa_digits }}</td><td>{{ a.personnel_code|default:"—"|fa_digits }}</td><td>{{ a.national_id|default:"—"|fa_digits }}</td><td dir="ltr">{{ a.ip_address|default:"—"|fa_digits }}</td><td>{{ a.username|default:"—"|fa_digits }}</td><td><a class="row-link" href="{% url 'asset_detail' a.pk %}">{{ a.system_name|default:"بدون نام"|fa_digits }}</a></td><td dir="ltr">{{ a.mac_address|default:"—"|fa_digits }}</td><td>{{ a.operating_system|default:"—"|fa_digits }}</td><td>{{ a.os_version|default:"—"|fa_digits }}</td><td>{{ a.manufacturer|default:"—"|fa_digits }}</td><td>{{ a.model|default:"—"|fa_digits }}</td><td>{{ a.processor|default:"—"|fa_digits }}</td><td>{{ a.ram_gb|default:"—"|fa_digits }}</td><td>{{ a.storage_gb|default:"—"|fa_digits }}</td><td>{{ a.antivirus_name|default:"—"|fa_digits }}</td><td>{{ a.antivirus_version|default:"—"|fa_digits }}</td><td>{{ a.last_seen|default:"—"|fa_digits }}</td><td>{{ a.last_update|default:"—"|fa_digits }}</td><td>{{ a.organizational_unit|default:"—"|fa_digits }}</td><td>{{ a.data_source|default:"—"|fa_digits }}</td>
+          <td>{% if a.requires_review %}<span class="pill warning">نیازمند بررسی</span>{% elif a.is_stale %}<span class="pill danger">هشدار</span>{% else %}<span class="pill success">مناسب</span>{% endif %}</td><td>{{ a.created_at|date:"Y/m/d H:i"|fa_digits }}</td><td>{{ a.updated_at|date:"Y/m/d H:i"|fa_digits }}</td>
+        </tr>
+      {% empty %}<tr><td colspan="24" class="empty">در این وضعیت رکوردی وجود ندارد.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="pagination">
+    {% if page.has_previous %}<a href="?page={{ page.previous_page_number }}">قبلی</a>{% endif %}
+    <span>صفحه {{ page.number|fa_digits }} از {{ page.paginator.num_pages|fa_digits }}</span>
+    {% if page.has_next %}<a href="?page={{ page.next_page_number }}">بعدی</a>{% endif %}
+  </div>
+</div>
+{% endblock %}

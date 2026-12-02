@@ -1,0 +1,147 @@
+{% extends 'base.html' %}
+{% load fa_digits %}
+{% block page_title %}دارایی‌های IT{% endblock %}
+{% block content %}
+<div class="page-actions">
+  <div>
+    <h2>فهرست تجهیزات</h2>
+    <p>جست‌وجو، بررسی و مدیریت سیستم‌های ثبت‌شده</p>
+  </div>
+</div>
+
+<form class="filter" method="get">
+  <input class="filter-search" name="q" value="{{ q }}" placeholder="جست‌وجو بر اساس نام، کد ملی، کد پرسنلی، سیستم، کاربر یا IP...">
+  <select class="filter-os" name="os">
+    <option value="">همه سیستم‌عامل‌ها</option>
+    {% for o in os_options %}<option value="{{ o }}" {% if os_selected == o %}selected{% endif %}>{{ o }}</option>{% endfor %}
+  </select>
+  <select class="filter-status" name="review">
+    <option value="">همه وضعیت‌ها</option>
+    <option value="1" {% if review == '1' %}selected{% endif %}>نیازمند بررسی</option>
+    <option value="warning" {% if review == 'warning' %}selected{% endif %}>هشدار</option>
+    <option value="0" {% if review == '0' %}selected{% endif %}>عادی</option>
+  </select>
+  <button class="btn filter-submit" type="submit">اعمال فیلتر</button>
+  <a class="btn filter-reset" href="{% url 'asset_list' %}">لغو فیلتر</a>
+</form>
+
+<div class="status-legend"><span class="pill success">● عادی</span><span class="pill warning">● نیازمند بررسی</span><span class="pill danger">● هشدار</span></div>
+<div class="panel">
+  <div class="panel-head">
+    <div><h3>دارایی‌ها <span class="count">{{ page.paginator.count|fa_digits }}</span></h3><p>برای ویرایش هر دارایی، دکمه «ویرایش» کنار وضعیت همان ردیف را انتخاب کنید.</p></div>
+  </div>
+  <div class="table-wrap">
+    <table id="assets-table" class="assets-table">
+      <thead><tr>
+        <th>نام</th>
+        <th>نام خانوادگی</th>
+        <th>کد پرسنلی</th>
+        <th>کد ملی</th>
+        <th>آدرس IP</th>
+        <th>وضعیت</th>
+        <th class="optional-column">سیستم عامل</th>
+        <th class="optional-column">نسخه سیستم عامل</th>
+        <th class="optional-column">مدل</th>
+        <th class="optional-column">پردازنده</th>
+        <th class="optional-column">RAM (GB)</th>
+        <th class="optional-column">فضای ذخیره‌سازی (GB)</th>
+        <th class="optional-column">نام آنتی‌ویروس</th>
+        <th class="optional-column">نسخه آنتی‌ویروس</th>
+        <th class="optional-column">تاریخ آخرین بروزرسانی</th>
+      </tr></thead>
+      <tbody>
+      {% for a in page %}
+        <tr>
+          <td>{{ a.first_name|default:"—"|fa_digits }}</td>
+          <td>{{ a.last_name|default:"—"|fa_digits }}</td>
+          <td>{{ a.personnel_code|default:"—"|fa_digits }}</td>
+          <td>{{ a.national_id|default:"—"|fa_digits }}</td>
+          <td>{{ a.ip_address|default:"—"|fa_digits }}</td>
+          <td class="status-edit-cell">
+            <div class="status-edit-inner">
+              {% if a.is_stale %}<span class="pill danger">هشدار</span>{% elif a.requires_review %}<span class="pill warning">نیازمند بررسی</span>{% else %}<span class="pill success">عادی</span>{% endif %}
+              <a class="mini-link asset-edit-button" href="{% url 'asset_update' a.pk %}">ویرایش</a>
+            </div>
+          </td>
+          <td class="optional-column">{{ a.operating_system|default:"—"|fa_digits }}</td>
+          <td class="optional-column">{{ a.os_version|default:"—"|fa_digits }}</td>
+          <td class="optional-column">{{ a.model|default:"—"|fa_digits }}</td>
+          <td class="optional-column">{{ a.processor|default:"—"|fa_digits }}</td>
+          <td class="optional-column">{{ a.ram_gb|default:"—"|fa_digits }}</td>
+          <td class="optional-column">{{ a.storage_gb|default:"—"|fa_digits }}</td>
+          <td class="optional-column">{{ a.antivirus_name|default:"—"|fa_digits }}</td>
+          <td class="optional-column">{{ a.antivirus_version|default:"—"|fa_digits }}</td>
+          <td class="optional-column">{{ a.last_update|default:"—"|fa_digits }}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="15" class="empty">رکوردی مطابق جست‌وجوی شما پیدا نشد.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="pagination">
+    {% if page.has_previous %}<a href="?q={{ q }}&os={{ os_selected }}&review={{ review }}&page={{ page.previous_page_number }}">قبلی</a>{% endif %}
+    <span>صفحه {{ page.number|fa_digits }} از {{ page.paginator.num_pages|fa_digits }}</span>
+    {% if page.has_next %}<a href="?q={{ q }}&os={{ os_selected }}&review={{ review }}&page={{ page.next_page_number }}">بعدی</a>{% endif %}
+  </div>
+</div>
+
+<style>
+  .assets-table .optional-column { display: none; }
+
+  /* Status stays on the right and the edit button sits immediately to its left.
+     A fixed grid keeps every edit button in the exact same vertical alignment. */
+  .assets-table th:nth-child(6),
+  .assets-table td.status-edit-cell {
+    width: 205px;
+    min-width: 205px;
+    text-align: center;
+    vertical-align: middle;
+  }
+  .status-edit-cell {
+    direction: rtl;
+    display: table-cell;
+    white-space: nowrap;
+    padding: 10px 8px;
+  }
+  .status-edit-cell .status-edit-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 76px;
+    align-items: center;
+    column-gap: 8px;
+    width: 100%;
+    box-sizing: border-box;
+  }
+  .status-edit-cell .pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    margin: 0;
+    white-space: nowrap;
+  }
+  .asset-edit-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 76px;
+    min-height: 34px;
+    box-sizing: border-box;
+    margin: 0;
+    border: 0;
+    border-radius: 8px;
+    padding: 7px 8px;
+    background: #eaf0ff;
+    color: #3657b7;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 800;
+    text-decoration: none;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .asset-edit-button:hover { background: #dce6ff; }
+</style>
+{% endblock %}

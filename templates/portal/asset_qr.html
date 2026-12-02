@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% load fa_digits %}
+{% block page_title %}QR Code{% endblock %}
+{% block content %}
+<section class="panel asset-qr-page">
+  <div class="asset-qr-large">
+    <img src="{{ qr_data_uri }}" alt="QR Code اطلاعات دارایی">
+  </div>
+  <h3>اطلاعات دارایی</h3>
+  <pre id="qr-plain-text" dir="auto">{{ payload }}</pre>
+  <div class="qr-page-actions">
+    <button class="btn btn-primary" type="button" onclick="copyQrText()">کپی اطلاعات</button>
+    <button class="btn filter-reset" type="button" onclick="window.print()">چاپ QR</button>
+  </div>
+</section>
+<style>
+.asset-qr-page { max-width: 720px; margin: 0 auto; padding: 24px; text-align: center; }
+.asset-qr-large img { width: min(100%, 420px); height: auto; image-rendering: pixelated; background: #fff; padding: 12px; border-radius: 12px; }
+
+#qr-plain-text { direction: rtl; text-align: right; white-space: pre-wrap; overflow-wrap: anywhere; background: #f5f7fa; padding: 16px; border-radius: 10px; color: #17202a; line-height: 1.8; }
+.qr-page-actions { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; margin-top: 16px; }
+@media print { .page-actions, .asset-qr-help, h3, .qr-page-actions { display:none !important; } .asset-qr-page { border:0; box-shadow:none; } }
+</style>
+<script>
+function copyQrText() {
+  const text = document.getElementById('qr-plain-text').innerText;
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(text).then(() => alert('اطلاعات کپی شد.'));
+  } else {
+    const area = document.createElement('textarea');
+    area.value = text; document.body.appendChild(area); area.select();
+    document.execCommand('copy'); area.remove(); alert('اطلاعات کپی شد.');
+  }
+}
+</script>
+{% endblock %}

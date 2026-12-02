@@ -1,0 +1,6 @@
+{% extends "it_center_staff/base.html" %}
+{% block heading %}حذف همکار{% endblock %}
+{% block content %}
+<p>آیا از حذف اطلاعات «{{ member.full_name }}» مطمئن هستید؟</p>
+<form method="post">{% csrf_token %}<div class="actions"><button class="btn red" type="submit">بله، حذف شود</button><a class="btn gray" href="{% url 'it_center_staff:list' %}">انصراف</a></div></form>
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block page_title %}انتقال اطلاعات{% endblock %}
+{% block content %}
+
+<div class="transfer-grid">
+  <section class="panel transfer-card">
+    <div class="transfer-icon upload-icon" aria-hidden="true">📥</div><h3>دریافت فایل اطلاعات</h3>
+    <p>از طریق بارگذاری فایل اکسل می‌توانید اطلاعات مربوط به دارایی‌ها را به‌صورت گروهی ثبت و به‌روزرسانی نمایید.</p>
+    <form method="post" enctype="multipart/form-data">{% csrf_token %}
+      <label class="transfer-file-label" for="asset-excel-file">انتخاب فایل Excel</label>
+      <input id="asset-excel-file" type="file" name="file" accept=".xlsx" required class="file-input">
+      <label class="check-line"><input type="checkbox" name="replace" value="yes"> قبل از ورود، همه رکوردهای فعلی حذف شوند (جایگزینی کامل)</label>
+      <button class="btn btn-primary" type="submit">دریافت اطلاعات</button>
+    </form>
+  </section>
+  <section class="panel transfer-card export-card">
+    <div class="transfer-icon export-icon" aria-hidden="true">📤</div><h3>ایجاد فایل خروجی</h3>
+    <p>از اطلاعات ثبت‌شده دارایی‌ها یک فایل Excel تهیه و برای گزارش‌گیری یا نگهداری دریافت کنید.</p>
+    <a class="btn export-action" href="{% url 'export_excel' %}">ایجاد فایل خروجی</a>
+  </section>
+</div>
+<div class="notice transfer-note"><b>توجه:</b> ورود گروهی از فایل‌های xlsx پشتیبانی می‌کند. در صورت انتخاب جایگزینی کامل، رکوردهای قبلی حذف خواهند شد.</div>
+{% endblock %}

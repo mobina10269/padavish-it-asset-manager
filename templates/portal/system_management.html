@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block page_title %}مدیریت سامانه{% endblock %}
+{% block content %}
+<div class="management-hero">
+  <div class="management-hero-copy"><p class="management-hero-description">مدیریت حساب کارشناسان، امنیت و سوابق فعالیت</p></div>
+  <div class="management-hero-art" aria-hidden="true"><svg viewBox="0 0 96 96" role="img"><path d="M48 8 78 19v24c0 21-12 35-30 45C30 78 18 64 18 43V19L48 8Z" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/><path d="m33 47 10 10 21-23" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+</div>
+<div class="management-stats management-stats-four">
+  <div class="management-stat management-stat-users"><div class="management-stat-heading"><span class="management-card-icon" aria-hidden="true"><svg viewBox="0 0 48 48"><circle cx="18" cy="16" r="7"/><path d="M5 39v-4c0-7 5-11 13-11s13 4 13 11v4M34 13a7 7 0 0 1 0 14M36 27c5 1 7 4 7 9v3"/></svg></span><span>کاربران</span></div><strong>{{ total_users }}</strong></div>
+  <div class="management-stat management-access-stat"><div class="management-stat-heading"><span class="management-card-icon" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M24 5 40 11v12c0 10-6 16-16 21C14 39 8 33 8 23V11l16-6Z"/><path d="m17 24 5 5 10-11"/></svg></span><span>نقش‌ها</span></div><ul class="management-access-list"><li><span class="role-number">۱</span>مدیر</li><li><span class="role-number">۲</span>کارشناس IT</li><li><span class="role-number">۳</span>کارشناس حراست</li></ul></div>
+  <section class="panel management-shortcut management-shortcut-security"><div class="shortcut-icon blue" aria-hidden="true"><svg viewBox="0 0 48 48"><rect x="10" y="21" width="28" height="21" rx="5"/><path d="M16 21v-7a8 8 0 0 1 16 0v7"/><circle cx="24" cy="31" r="2"/><path d="M24 33v4"/></svg></div><h3>امنیت حساب مدیر</h3><p>برای حفظ امنیت سامانه، رمز عبور حساب خود را به‌صورت دوره‌ای تغییر دهید.</p><a class="btn btn-soft" href="{% url 'manager_change_password' %}">تغییر رمز عبور من</a></section>
+  <section class="panel management-shortcut management-shortcut-activity"><div class="shortcut-icon blue" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M15 8h18a4 4 0 0 1 4 4v29H11V12a4 4 0 0 1 4-4Z"/><path d="M19 8V5h10v3M18 19h13M18 26h13M18 33h8"/></svg></div><h3>گزارش فعالیت کاربران</h3><p>سوابق ورود مدیریتی، ایجاد کاربران، تغییر وضعیت و بازنشانی رمزها را مشاهده کنید.</p><a class="btn btn-soft" href="{% url 'activity_log' %}">مشاهده گزارش فعالیت‌ها</a></section>
+</div>
+<div class="management-grid management-grid-users">
+  <section class="panel management-panel">
+    <div class="panel-head"><div><h3>مدیریت کاربران</h3><p>ایجاد حساب و کنترل سطح دسترسی کاربران سامانه</p></div><a class="btn btn-primary" href="{% url 'staff_create' %}">＋ ایجاد کاربر</a></div>
+    <div class="table-wrap"><table class="management-table"><thead><tr><th>نام و نام خانوادگی</th><th>نام کاربری</th><th>نقش</th><th>وضعیت</th><th>عملیات</th></tr></thead><tbody>
+      {% for u in users %}<tr><td>{{ u.get_full_name|default:"—" }}</td><td dir="ltr">{{ u.username }}</td><td>{% with role_list=u.groups.all %}{% for g in role_list %}{% if g.name == "کارشناس IT" or g.name == "کارشناس حراست" or g.name == "مدیر سیستم" %}{{ g.name }}{% endif %}{% empty %}—{% endfor %}{% endwith %}</td><td>{% if u.is_active %}<span class="management-state active">فعال</span>{% else %}<span class="management-state inactive">غیرفعال</span>{% endif %}</td><td><div class="management-actions"><a href="{% url 'staff_reset_password' u.id %}">بازنشانی رمز</a><form method="post" action="{% url 'staff_toggle' u.id %}">{% csrf_token %}<button type="submit" class="text-action">{% if u.is_active %}غیرفعال‌سازی{% else %}فعال‌سازی{% endif %}</button></form></div></td></tr>
+      {% empty %}<tr><td colspan="5" class="empty-state">هنوز کاربری ایجاد نشده است.</td></tr>{% endfor %}
+    </tbody></table></div>
+  </section>
+</div>
+{% if recent_logs %}<section class="panel management-recent"><div class="panel-head"><div><h3>آخرین فعالیت‌ها</h3><p>جدیدترین رویدادهای ثبت‌شده در سامانه</p></div><a href="{% url 'activity_log' %}">مشاهده همه</a></div><div class="recent-activity">{% for log in recent_logs %}<div><b>{{ log.username_snapshot }}</b><span>{{ log.description|default:log.action }}</span><time>{{ log.created_at|date:"Y/m/d - H:i" }}</time></div>{% endfor %}</div></section>{% endif %}
+{% endblock %}

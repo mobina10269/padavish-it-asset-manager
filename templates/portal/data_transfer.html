@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block page_title %}انتقال اطلاعات{% endblock %}
+{% block content %}
+<div class="page-actions">
+  <div>
+    <p>دریافت فایل اطلاعات دارایی‌ها و ایجاد فایل خروجی</p>
+  </div>
+</div>
+<div class="transfer-grid">
+  <section class="panel transfer-card transfer-import">
+    <div class="transfer-card-icon" aria-hidden="true">📥</div>
+    <span class="transfer-kicker">IMPORT DATA</span>
+    <h3>دریافت فایل اطلاعات</h3>
+    <p>از طریق بارگذاری فایل اکسل، اطلاعات مربوط به دارایی‌ها به‌صورت گروهی ثبت و به‌روزرسانی می‌شوند.</p>
+    <a class="btn btn-transfer-import" href="{% url 'import_excel' %}">دریافت فایل اطلاعات</a>
+  </section>
+  <section class="panel transfer-card transfer-export">
+    <div class="transfer-card-icon" aria-hidden="true">📤</div>
+    <span class="transfer-kicker">EXPORT DATA</span>
+    <h3>ایجاد فایل خروجی</h3>
+    <p>اطلاعات ثبت‌شده دارایی‌ها را در قالب یک فایل اکسل دریافت کنید.</p>
+    <a class="btn btn-transfer-export" href="{% url 'export_excel' %}">ایجاد فایل خروجی</a>
+  </section>
+</div>
+{% endblock %}

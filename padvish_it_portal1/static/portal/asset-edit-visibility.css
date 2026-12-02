@@ -1,0 +1,50 @@
+/* Ensure the complete asset edit form remains visible and scrollable. */
+.asset-edit-all-fields,
+.asset-edit-layout,
+.asset-edit-fields-grid {
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+}
+.asset-edit-fields-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 18px !important;
+    width: 100% !important;
+}
+.asset-edit-all-fields .asset-edit-field {
+    display: flex !important;
+    flex-direction: column !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+    min-width: 0 !important;
+}
+.asset-edit-all-fields .asset-edit-field input,
+.asset-edit-all-fields .asset-edit-field textarea,
+.asset-edit-all-fields .asset-edit-field select {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+}
+.asset-edit-all-fields .asset-edit-field.form-field-wide {
+    grid-column: 1 / -1 !important;
+}
+.asset-edit-all-fields .source-values-input {
+    min-height: 180px !important;
+    resize: vertical !important;
+    font-family: Consolas, monospace !important;
+}
+.asset-form-bottom-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    justify-content: flex-start;
+    margin-top: 24px;
+}
+@media (max-width: 760px) {
+    .asset-edit-fields-grid { grid-template-columns: minmax(0, 1fr) !important; }
+}

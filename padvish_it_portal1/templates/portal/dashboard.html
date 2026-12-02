@@ -1,0 +1,33 @@
+{% extends 'base.html' %}{% block content %}
+<div class="welcome"><div><span class="eyebrow light">OVERVIEW</span><h2>نمای کلی زیرساخت فناوری اطلاعات</h2><p>وضعیت تجهیزات و اطلاعات ثبت‌شده در سامانه را یکجا مدیریت کنید.</p></div></div>
+<div class="stats"><div class="stat"><span class="stat-icon purple">▣</span><small>کل دارایی‌ها</small><strong>{{ total }}</strong><em>رکورد ثبت‌شده</em></div><div class="stat"><span class="stat-icon blue">⌁</span><small>IP ثبت‌شده</small><strong>{{ ip_count }}</strong><em>نشانی شبکه</em></div><div class="stat"><span class="stat-icon green">♙</span><small>کاربران</small><strong>{{ user_count }}</strong><em>کاربر شناسایی‌شده</em></div><div class="stat"><span class="stat-icon orange">!</span><small>نیازمند بررسی</small><strong>{{ review_count }}</strong><em>داده‌های مشکوک یا ناقص</em></div><div class="stat"><span class="stat-icon orange">⚠</span><small>هشدار ۳۰ روزه</small><strong>{{ warning_count }}</strong><em>بیش از ۳۰ روز از آخرین به‌روزرسانی</em></div></div>
+
+<div class="status-shortcuts"><div class="status-shortcuts-title"><b>وضعیت دارایی‌ها</b><span>برای مشاهده جزئیات هر وضعیت کلیک کنید</span></div>
+<a class="status-shortcut status-normal" href="{% url 'status_assets' 'normal' %}"><span class="status-shortcut-icon">✓</span><span class="status-shortcut-label">عادی</span><strong>{{ normal_count }}</strong><span class="status-shortcut-arrow">›</span></a>
+<a class="status-shortcut status-review" href="{% url 'status_assets' 'review' %}"><span class="status-shortcut-icon">!</span><span class="status-shortcut-label">نیازمند بررسی</span><strong>{{ review_count }}</strong><span class="status-shortcut-arrow">›</span></a>
+<a class="status-shortcut status-warning" href="{% url 'status_assets' 'warning' %}"><span class="status-shortcut-icon">⚠</span><span class="status-shortcut-label">هشدار (بیش از ۳۰ روز)</span><strong>{{ warning_count }}</strong><span class="status-shortcut-arrow">›</span></a></div>
+<div class="columns"><div class="panel recent-assets-panel"><div class="panel-head"><div><h3>آخرین دارایی‌های ثبت‌شده</h3><p>آخرین رکوردهای به‌روزرسانی‌شده</p></div><div class="recent-actions"><button type="button" class="btn btn-outline columns-toggle" id="toggleAssetColumns" aria-expanded="false">مشاهده همه</button></div></div><div class="table-wrap recent-assets-wrap"><table class="recent-assets-table"><thead><tr>
+<th>نام</th><th>نام خانوادگی</th><th>کد پرسنلی</th><th>کد ملی</th><th>آدرس IP</th><th>نام کاربر</th><th>وضعیت</th><th>نام سیستم</th><th>سیستم عامل</th><th>نسخه سیستم عامل</th><th>پردازنده</th><th>فضای ذخیره سازی (GB)</th><th>RAM (GB)</th><th>مدل</th><th>نام آنتی‌ویروس</th><th>نسخه آنتی‌ویروس</th><th>تاریخ آخرین بروزرسانی</th>
+</tr></thead><tbody>{% for a in recent %}<tr>
+<td>{{ a.first_name|default:"—" }}</td><td>{{ a.last_name|default:"—" }}</td><td>{{ a.personnel_code|default:"—" }}</td><td>{{ a.national_id|default:"—" }}</td><td dir="ltr">{{ a.ip_address|default:"—" }}</td><td>{{ a.username|default:"—" }}</td><td>{% if a.is_stale %}<span class="pill danger">هشدار</span>{% elif a.requires_review %}<span class="pill warning">نیازمند بررسی</span>{% else %}<span class="pill success">عادی</span>{% endif %}</td><td><a href="{% url 'asset_detail' a.pk %}" class="row-link">{{ a.system_name|default:"بدون نام" }}</a></td><td>{{ a.operating_system|default:"—" }}</td><td>{{ a.os_version|default:"—" }}</td><td>{{ a.processor|default:"—" }}</td><td>{{ a.storage_gb|default:"—" }}</td><td>{{ a.ram_gb|default:"—" }}</td><td>{{ a.model|default:"—" }}</td><td>{{ a.antivirus_name|default:"—" }}</td><td>{{ a.antivirus_version|default:"—" }}</td><td>{{ a.last_update|default:"—" }}</td>
+</tr>{% empty %}<tr><td colspan="17" class="empty">هنوز دارایی‌ای ثبت نشده است.</td></tr>{% endfor %}</tbody></table></div></div>
+<div class="panel os-panel"><div class="panel-head"><div><h3>سیستم‌عامل‌ها</h3><p>توزیع سیستم‌عامل در رکوردها</p></div></div>{% for item in os_stats %}<div class="os-row {% cycle 'os-blue' 'os-teal' 'os-violet' 'os-amber' 'os-rose' 'os-green' 'os-cyan' %}"><div><span>{{ item.operating_system }}</span><b>{{ item.total }}</b></div><div class="bar"><i style="width:{% widthratio item.total total 100 %}%"></i></div></div>{% empty %}<p class="empty">اطلاعاتی برای نمایش وجود ندارد.</p>{% endfor %}
+</div></div>
+<script>
+(function(){
+  function setupColumnToggle(){
+    const button=document.getElementById('toggleAssetColumns');
+    const panel=document.querySelector('.recent-assets-panel');
+    if(!button || !panel || button.dataset.ready==='1') return;
+    button.dataset.ready='1';
+    button.addEventListener('click',function(){
+      const expanded=panel.classList.toggle('show-all-columns');
+      button.setAttribute('aria-expanded',expanded?'true':'false');
+      button.textContent=expanded?'نمایش ستون‌های کمتر':'مشاهده همه';
+    });
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',setupColumnToggle);
+  else setupColumnToggle();
+})();
+</script>
+{% endblock %}
